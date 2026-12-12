@@ -558,9 +558,8 @@ function renderResultView(data) {
     //
     const greetingEl = document.getElementById('result-greeting');
     greetingEl.innerHTML =
-        `HAI ${escapeHtml(data.firstName)} (${escapeHtml(data.fullName)}), hasil tes kamu adalah ` +
-        `<span class="highlight-style">${escapeHtml(profile.title)}</span><br>` +
-        `Kamu cocok mengambil tes &amp; kelas berikut ini:`;
+        `Hai ${escapeHtml(data.firstName)}👋, hasil tes kamu adalah ` +
+        `<span class="highlight-style">${escapeHtml(profile.title)}</span>`;
 
     document.getElementById('result-tagline').textContent = profile.tagline;
     document.getElementById('result-meta-name').textContent = data.fullName;
