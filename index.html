@@ -1,0 +1,645 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta name="csrf-token" content="dummy-token">
+    <title>Ujian Tes Belajarpas</title>
+
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        :root {
+            --Belajarpas-orange: #ea580c;
+            --Belajarpas-orange-hover: #c2410c;
+            --Belajarpas-blue: #2563eb;
+            --Belajarpas-blue-hover: #1d4ed8;
+            --Belajarpas-green: #10b981;
+            --Belajarpas-red: #ef4444;
+            --Belajarpas-bg: #f8f9fa;
+            --text-dark: #0f172a;
+            --text-slate: #334155;
+            --text-muted: #64748b;
+            --border-light: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            background-color: var(--Belajarpas-bg);
+            color: var(--text-dark);
+            min-height: 100vh;
+            margin: 0;
+            padding: 30px 16px 40px;
+        }
+
+        .exam-container {
+            max-width: 1220px;
+            margin: 0 auto;
+        }
+
+        /* Top Bar Styling */
+        .exam-top-bar {
+            background: #ffffff;
+            border: 1.5px solid var(--Belajarpas-orange);
+            border-radius: 14px;
+            padding: 16px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            margin-bottom: 26px;
+        }
+
+        .top-info-left {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .top-info-item {
+            display: flex;
+            align-items: center;
+            font-size: 0.96rem;
+            color: var(--text-dark);
+            font-weight: 700;
+        }
+
+        .top-info-item i {
+            font-size: 1.15rem;
+            margin-right: 8px;
+        }
+
+        .top-info-separator {
+            width: 1px;
+            height: 24px;
+            background-color: #cbd5e1;
+            margin: 0 16px;
+        }
+
+        .timer-badge {
+            border: 1.5px solid var(--Belajarpas-red);
+            border-radius: 10px;
+            padding: 6px 18px;
+            background: #ffffff;
+            color: var(--Belajarpas-red);
+            font-weight: 700;
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .timer-badge i {
+            font-size: 1.1rem;
+        }
+
+        /* Left Navigation Column */
+        .sidebar-card {
+            background: #ffffff;
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        }
+
+        .sidebar-title {
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+            margin-bottom: 18px;
+            text-transform: uppercase;
+        }
+
+        .numbers-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        .btn-number {
+            height: 46px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            font-size: 14.5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease-in-out;
+            text-decoration: none;
+        }
+
+        .btn-number.state-unanswered {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .btn-number.state-unanswered:hover {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+
+        .btn-number.state-answered {
+            background: var(--Belajarpas-green);
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        .btn-number.state-current {
+            background: var(--Belajarpas-orange) !important;
+            color: #ffffff !important;
+            font-weight: 700;
+            box-shadow: 0 3px 8px rgba(234, 88, 12, 0.35);
+        }
+
+        .sidebar-divider {
+            border: 0;
+            border-top: 1px solid #f1f5f9;
+            margin: 20px 0 18px;
+        }
+
+        .legend-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .legend-color-box {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        /* Right Question Card */
+        .question-card {
+            background: #ffffff;
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            padding: 34px 38px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            display: flex;
+            flex-direction: column;
+            min-height: 540px;
+            justify-content: space-between;
+        }
+
+        .question-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 22px;
+        }
+
+        .badge-pill-orange {
+            border: 1.5px solid var(--Belajarpas-orange);
+            color: var(--Belajarpas-orange);
+            background: #ffffff;
+            border-radius: 9999px;
+            padding: 5px 18px;
+            font-weight: 700;
+            font-size: 13.5px;
+            display: inline-block;
+        }
+
+        .question-divider {
+            border: 0;
+            border-top: 1px solid #f1f5f9;
+            margin: 0 0 24px;
+        }
+
+        .question-label {
+            color: var(--Belajarpas-orange);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+
+        .question-text {
+            color: var(--text-dark);
+            font-weight: 800;
+            font-size: 1.25rem;
+            line-height: 1.55;
+            margin-bottom: 28px;
+        }
+
+        /* Option Cards */
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+            margin-bottom: 20px;
+        }
+
+        .option-card {
+            background: #ffffff;
+            border: 1.5px solid var(--border-light);
+            border-radius: 13px;
+            padding: 16px 22px;
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .option-card:hover {
+            border-color: #fdba74;
+            background-color: #fffbf7;
+        }
+
+        .option-card.selected {
+            border: 2px solid var(--Belajarpas-orange) !important;
+            background-color: #ffffff;
+        }
+
+        .option-radio {
+            width: 22px;
+            height: 22px;
+            min-width: 22px;
+            border-radius: 50%;
+            border: 2px solid #cbd5e1;
+            margin-top: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease-in-out;
+        }
+
+        .option-card.selected .option-radio {
+            border-color: var(--Belajarpas-orange);
+        }
+
+        .option-radio-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: var(--Belajarpas-orange);
+            display: none;
+        }
+
+        .option-card.selected .option-radio-dot {
+            display: block;
+        }
+
+        .option-content {
+            flex-grow: 1;
+        }
+
+        .option-letter {
+            font-weight: 800;
+            font-size: 15px;
+            color: var(--text-dark);
+            margin-bottom: 2px;
+            transition: color 0.15s ease-in-out;
+        }
+
+        .option-card.selected .option-letter {
+            color: var(--Belajarpas-orange);
+        }
+
+        .option-desc {
+            color: var(--text-slate);
+            font-size: 14.5px;
+            line-height: 1.5;
+            font-weight: 500;
+        }
+
+        /* Bottom Controls */
+        .question-card-footer {
+            border-top: 1px solid #f1f5f9;
+            margin-top: 28px;
+            padding-top: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .btn-nav-prev {
+            background-color: var(--Belajarpas-blue);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 26px;
+            font-weight: 700;
+            font-size: 14.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.2s ease;
+        }
+
+        .btn-nav-prev:hover {
+            background-color: var(--Belajarpas-blue-hover);
+            color: #ffffff;
+        }
+
+        .btn-nav-prev:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn-nav-next {
+            background-color: var(--Belajarpas-orange);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 26px;
+            font-weight: 700;
+            font-size: 14.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.2s ease;
+        }
+
+        .btn-nav-next:hover {
+            background-color: var(--Belajarpas-orange-hover);
+            color: #ffffff;
+        }
+
+        .progress-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 200px;
+        }
+
+        .progress-title {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .progress-track {
+            width: 190px;
+            height: 7px;
+            background-color: #e2e8f0;
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+
+        .progress-bar-orange {
+            height: 100%;
+            background-color: var(--Belajarpas-orange);
+            border-radius: 9999px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-info {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+
+        /* Confirmation Modal Matching dashboard-ujian TPA-1.png */
+        .modal-finish-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(248, 249, 250, 0.7);
+            backdrop-filter: blur(1.5px);
+            -webkit-backdrop-filter: blur(1.5px);
+            z-index: 10000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-finish-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 46px 44px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.06), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+            animation: modalFadeIn 0.2s ease-out;
+        }
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal-finish-title {
+            color: var(--text-dark);
+            font-weight: 800;
+            font-size: 1.25rem;
+            margin-bottom: 30px;
+            line-height: 1.45;
+        }
+
+        .modal-btn-group {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+        }
+
+        .btn-modal-review {
+            background-color: #ffffff;
+            border: 1.5px solid #000000;
+            color: #000000;
+            border-radius: 10px;
+            padding: 10px 28px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .btn-modal-review:hover {
+            background-color: #f8fafc;
+        }
+
+        .btn-modal-finish {
+            background-color: var(--Belajarpas-orange);
+            border: none;
+            color: #ffffff;
+            border-radius: 10px;
+            padding: 10px 28px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        .btn-modal-finish:hover {
+            background-color: var(--Belajarpas-orange-hover);
+        }
+
+        @media (max-width: 768px) {
+            .exam-top-bar {
+                flex-direction: column;
+                gap: 14px;
+                align-items: flex-start;
+                padding: 16px 20px;
+            }
+            .question-card {
+                padding: 24px 20px;
+                margin-top: 20px;
+            }
+            .question-card-footer {
+                flex-direction: column;
+                gap: 18px;
+            }
+            .progress-box {
+                order: -1;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="exam-container">
+    <div class="exam-top-bar">
+        <div class="top-info-left">
+            <div class="top-info-item">
+                <i class="fa-regular fa-file-lines" style="color: var(--Belajarpas-orange);"></i>
+                <span>Total Soal: <span style="color: var(--Belajarpas-orange);" id="top-total">8 Soal</span></span>
+            </div>
+        </div>
+        <div class="timer-badge">
+            <i class="fa-regular fa-clock"></i>
+            <span id="timer-display">--:--</span>
+        </div>
+    </div>
+
+    <div class="row g-4" id="exam-main-content">
+        <div class="col-lg-3 col-md-4">
+            <div class="sidebar-card">
+                <div class="sidebar-title">NAVIGASI SOAL</div>
+                <div class="numbers-grid" id="numbers-grid">
+                </div>
+
+                <hr class="sidebar-divider">
+
+                <div class="legend-list">
+                    <div class="legend-item">
+                        <span class="legend-color-box" style="background-color: var(--Belajarpas-orange);"></span>
+                        <span>Soal Saat Ini</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color-box" style="background-color: var(--Belajarpas-green);"></span>
+                        <span>Sudah Dijawab</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color-box" style="background-color: #f1f5f9; border: 1px solid var(--border-light);"></span>
+                        <span>Belum Dijawab</span>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-2">
+                    <button type="button" class="btn btn-outline-danger w-100 btn-sm rounded-3 py-2 fw-semibold" onclick="showFinishModal()">
+                        <i class="fas fa-flag-checkered me-1"></i> Akhiri Ujian
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-9 col-md-8">
+            <div class="question-card">
+                <div>
+                    <div class="question-card-header">
+                        <span class="badge-pill-orange">Soal <span id="display-number">1</span> dari <span id="header-total">8</span></span>
+                    </div>
+
+                    <hr class="question-divider">
+
+                    <div class="question-label">PERTANYAAN</div>
+                    <h4 class="question-text" id="display-question">Memuat soal...</h4>
+
+                    <div id="display-image-container" class="mb-4 text-center d-none">
+                        <img id="display-image" src="" alt="Ilustrasi / Diagram Soal" 
+                             class="img-fluid rounded-3 border p-1 bg-white shadow-xs" 
+                             style="max-height: 380px; max-width: 100%; object-fit: contain;">
+                    </div>
+
+                    <div class="options-container" id="display-options">
+                    </div>
+                </div>
+
+                <div class="question-card-footer">
+                    <button type="button" class="btn-nav-prev" id="btn-prev" onclick="prevQuestion()">
+                        <i class="fas fa-arrow-left"></i> Sebelumnya
+                    </button>
+
+                    <div class="progress-box">
+                        <div class="progress-title">Progres Soal</div>
+                        <div class="progress-track">
+                            <div class="progress-bar-orange" id="progress-bar-fill" style="width: 0%;"></div>
+                        </div>
+                        <div class="progress-info" id="progress-info-text">0 / 8 soal</div>
+                    </div>
+
+                    <button type="button" class="btn-nav-next" id="btn-next" onclick="nextQuestion()">
+                        <span id="btn-next-text">Selanjutnya</span> <i class="fas fa-arrow-right" id="btn-next-icon"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-finish-overlay" id="finish-modal-overlay">
+    <div class="modal-finish-card">
+        <h4 class="modal-finish-title">Apakah anda yakin ingin mengakhiri ujian ini?</h4>
+        <div class="modal-btn-group">
+            <button type="button" class="btn-modal-review" onclick="hideFinishModal()">Review Ujian</button>
+            <button type="button" class="btn-modal-finish" onclick="submitExam()">Akhiri Ujian</button>
+        </div>
+    </div>
+</div>
+
+<form id="finish-exam-form" style="display: none;"></form>
+
+<script src="soal-data.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
+
